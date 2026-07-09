@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zzz 피로도 지수 · 고양국제고</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+@font-face{
+  font-family:'Pretendard';
+  font-weight:100 900;
+  font-display:swap;
+  src:url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+}
+:root{
+  --bg-0:#0b0d20;
+  --bg-1:#141838;
+  --surface:#1a1f42;
+  --surface-2:#222850;
+  --line:#2e356a;
+  --ink:#eceefff2;
+  --ink-mute:#9aa0cf;
+  --ink-faint:#6b70a0;
+  --good:#77d9c4;
+  --caution:#f3d38a;
+  --warn:#f0a06e;
+  --danger:#ec7186;
+  --moon:#f6e7c1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 80% -10%, #26306e33, transparent 60%),
+    radial-gradient(900px 600px at 10% 110%, #3a2a6033, transparent 55%),
+    linear-gradient(170deg, var(--bg-0), var(--bg-1));
+  background-attachment:fixed;
+  min-height:100vh;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* faint starfield */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:
+    radial-gradient(1.4px 1.4px at 20% 30%, #ffffffcc, transparent),
+    radial-gradient(1.2px 1.2px at 70% 20%, #ffffff99, transparent),
+    radial-gradient(1px 1px at 45% 70%, #ffffff88, transparent),
+    radial-gradient(1.6px 1.6px at 85% 55%, #ffffffbb, transparent),
+    radial-gradient(1px 1px at 30% 85%, #ffffff77, transparent),
+    radial-gradient(1.2px 1.2px at 60% 90%, #ffffff88, transparent);
+}
+.wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:48px 22px 80px}
+
+/* header */
+header{text-align:center;margin-bottom:14px}
+.eyebrow{
+  font-size:12px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:600;margin-bottom:18px
+}
+.logo{
+  font-size:clamp(52px,13vw,104px);font-weight:900;line-height:.85;
+  letter-spacing:-.04em;
+  background:linear-gradient(160deg,var(--moon),#c9a8ff 60%,#8fb6ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 30px #7b6bd955);
+}
+.tagline{color:var(--ink-mute);font-size:15px;margin-top:14px;font-weight:400}
+.tagline b{color:var(--ink);font-weight:600}
+
+/* gauge hero */
+.hero{
+  display:flex;flex-direction:column;align-items:center;
+  margin:34px 0 40px;
+}
+.gauge-box{position:relative;width:min(340px,80vw);aspect-ratio:1}
+.gauge-svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge-track{fill:none;stroke:#ffffff12;stroke-width:15}
+.gauge-fill{fill:none;stroke-width:15;stroke-linecap:round;
+  transition:stroke-dashoffset .55s cubic-bezier(.3,.9,.3,1),stroke .45s ease}
+.gauge-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px
+}
+.score{
+  font-size:clamp(56px,17vw,84px);font-weight:900;line-height:1;
+  letter-spacing:-.03em;transition:color .45s ease
+}
+.score small{font-size:.32em;font-weight:600;color:var(--ink-faint);
+  letter-spacing:0;margin-left:2px}
+.badge{
+  font-size:15px;font-weight:800;padding:5px 16px;border-radius:999px;
+  letter-spacing:.02em;transition:all .4s ease;margin-top:8px
+}
+.hero-desc{
+  color:var(--ink-mute);font-size:14.5px;max-width:420px;text-align:center;
+  margin-top:16px;min-height:1.6em;transition:color .3s ease
+}
+
+/* grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{
+  background:linear-gradient(180deg,#ffffff09,#ffffff03);
+  border:1px solid var(--line);border-radius:20px;padding:26px 24px;
+  backdrop-filter:blur(6px)
+}
+.card h2{
+  font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:22px;display:flex;align-items:center;gap:9px
+}
+.card h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--moon)}
+
+/* sliders */
+.field{margin-bottom:24px}
+.field:last-child{margin-bottom:0}
+.field-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.field-label{font-size:14.5px;font-weight:500;color:var(--ink)}
+.field-val{font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;color:var(--moon)}
+.field-val span{font-size:12px;font-weight:600;color:var(--ink-faint);margin-left:2px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;
+  background:var(--surface-2);outline:none;cursor:pointer
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--moon);border:3px solid var(--bg-1);
+  box-shadow:0 0 0 1px #ffffff30,0 3px 10px #0007;transition:transform .12s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:var(--moon);
+  border:3px solid var(--bg-1);box-shadow:0 0 0 1px #ffffff30;cursor:pointer}
+.field-hint{font-size:11.5px;color:var(--ink-faint);margin-top:6px}
+
+/* breakdown bars */
+.bar-row{margin-bottom:16px}
+.bar-row:last-child{margin-bottom:0}
+.bar-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bar-top .n{color:var(--ink-mute);font-weight:500}
+.bar-top .v{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.bar-track{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s}
+
+/* advice */
+.advice{margin-top:6px}
+.advice-item{
+  display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)
+}
+.advice-item:first-child{border-top:none;padding-top:0}
+.advice-rank{
+  flex:0 0 26px;height:26px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:800;background:var(--surface-2);
+  color:var(--moon)
+}
+.advice-body{font-size:13.5px;color:var(--ink-mute);line-height:1.55}
+.advice-body b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px;font-size:14px}
+
+/* methodology */
+.method{margin-top:22px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#ffffff05}
+.method summary{
+  cursor:pointer;list-style:none;padding:18px 22px;font-size:13.5px;font-weight:600;
+  color:var(--ink-mute);display:flex;align-items:center;justify-content:space-between
+}
+.method summary::-webkit-details-marker{display:none}
+.method summary::after{content:"＋";color:var(--ink-faint);font-weight:400}
+.method[open] summary::after{content:"－"}
+.method-body{padding:0 22px 24px;font-size:13px;color:var(--ink-mute);line-height:1.75}
+.method-body code{
+  font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+  background:#0009;padding:2px 7px;border-radius:6px;color:#c9d4ff;border:1px solid var(--line)
+}
+.method-body p{margin-bottom:12px}
+.method-body .fx{display:block;margin:10px 0;padding:12px 14px;background:#00000040;
+  border-radius:10px;border-left:3px solid var(--moon)}
+.method-body table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
+.method-body td,.method-body th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+.method-body th{color:var(--ink-faint);font-weight:600}
+.footnote{text-align:center;color:var(--ink-faint);font-size:12px;margin-top:34px;line-height:1.7}
+.footnote a{color:var(--ink-mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">고양국제고 · Zzz Project</div>
+    <div class="logo">Zzz</div>
+    <p class="tagline"><b>피로도 지수</b> · 수면과 여가로 알아보는 나의 회복 상태<br>
+      The Zenith of zeal comes from a zephyr</p>
+  </header>
+
+  <section class="hero">
+    <div class="gauge-box">
+      <svg class="gauge-svg" viewBox="0 0 260 260" aria-hidden="true">
+        <circle class="gauge-track" cx="130" cy="130" r="112"></circle>
+        <circle class="gauge-fill" id="gaugeFill" cx="130" cy="130" r="112"></circle>
+      </svg>
+      <div class="gauge-center">
+        <div class="score" id="scoreNum">0<small>/100</small></div>
+      </div>
+    </div>
+    <div class="badge" id="badge">양호</div>
+    <p class="hero-desc" id="heroDesc"></p>
+  </section>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="card">
+      <h2>내 생활 입력</h2>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">평일 평균 수면시간</span>
+          <span class="field-val"><span id="v-wsleep">5.8</span><span>시간</span></span>
+        </div>
+        <input type="range" id="wsleep" min="0" max="12" step="0.1" value="5.8">
+        <div class="field-hint">권장 8시간 · 문서 조사 평균 5.8시간</div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">주말 평균 수면시간</span>
+          <span class="field-val"><span id="v-esleep">8.4</span><span>시간</span></span>
+        </div>
+        <input type="range" id="esleep" min="0" max="14" step="0.1" value="8.4">
+        <div class="field-hint">평일과 차이가 클수록 '사회적 시차' 발생</div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">하루 공부시간 (수업+자습)</span>
+          <span class="field-val"><span id="v-study">10</span><span>시간</span></span>
+        </div>
+        <input type="range" id="study" min="0" max="16" step="0.5" value="10">
+        <div class="field-hint">8시간 초과분부터 효율 급감</div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">하루 여가시간</span>
+          <span class="field-val"><span id="v-leisure">1</span><span>시간</span></span>
+        </div>
+        <input type="range" id="leisure" min="0" max="8" step="0.5" value="1">
+        <div class="field-hint">온전히 쉬거나 즐기는 자유시간</div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">하루 카페인 음료</span>
+          <span class="field-val"><span id="v-caf">2</span><span>잔/캔</span></span>
+        </div>
+        <input type="range" id="caf" min="0" max="6" step="1" value="2">
+        <div class="field-hint">커피 1잔·에너지드링크 1캔 ≈ 90mg</div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-label">취침 전 스크린 사용</span>
+          <span class="field-val"><span id="v-screen">1.5</span><span>시간</span></span>
+        </div>
+        <input type="range" id="screen" min="0" max="4" step="0.25" value="1.5">
+        <div class="field-hint">잠들기 직전 스마트폰·태블릿 사용</div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card">
+      <h2>피로 요인 분석</h2>
+      <div id="bars"></div>
+      <div class="advice" id="advice" style="margin-top:22px"></div>
+    </div>
+  </div>
+
+  <details class="method">
+    <summary>지수 산출 방식 (계획서용 방법론)</summary>
+    <div class="method-body">
+      <p>피로도 지수는 6개 요인의 하위점수(0~100)를 가중합하여 0~100 범위로 산출한다. 각 요인은 실제 생활 패턴의 비선형적 영향을 반영하기 위해 <b>지수 포화 함수</b>와 <b>로그 함수</b>를 사용한다.</p>
+      <span class="fx"><code>부족·초과량 = max(0, 기준값 − 입력값)</code> 형태로 정의해 음수·발산을 원천 차단</span>
+      <p><b>지수 포화형</b> (수면·시차·공부·여가·스크린): 값이 커질수록 피로가 빠르게 증가하다 100에 수렴</p>
+      <span class="fx"><code>f = 100 · (1 − e^(−k · x))</code></span>
+      <p><b>로그형</b> (카페인): 초기 섭취의 영향이 크고 이후 완만해지는 내성 효과 반영</p>
+      <span class="fx"><code>f = 30 · ln(1 + 초과mg / 60)</code>  (mg = 잔 수 × 90, 안전기준 50mg 초과분)</span>
+      <table>
+        <tr><th>요인</th><th>기준</th><th>계수 k</th><th>가중치</th></tr>
+        <tr><td>평일 수면 부족</td><td>8시간</td><td>0.55</td><td>0.28</td></tr>
+        <tr><td>주중·주말 수면 격차</td><td>격차 0</td><td>0.45</td><td>0.14</td></tr>
+        <tr><td>과도한 공부량</td><td>8시간</td><td>0.30</td><td>0.16</td></tr>
+        <tr><td>여가 부족</td><td>3시간</td><td>0.55</td><td>0.14</td></tr>
+        <tr><td>카페인 과의존</td><td>50mg</td><td>log</td><td>0.16</td></tr>
+        <tr><td>취침 전 스크린</td><td>0시간</td><td>0.55</td><td>0.12</td></tr>
+      </table>
+      <p style="margin-top:14px">지수가 높을수록 피로 누적이 심하며, 이는 프로젝트의 행복지수와 반대 방향으로 연결된다(피로↑ → 행복↓).</p>
+    </div>
+  </details>
+
+  <p class="footnote">
+    Zzz Project · 임성윤 · 남병희 · 최규원 · 김태림<br>
+    본 지수는 조사 데이터를 바탕으로 한 교육용 자가진단 도구이며 의학적 진단이 아닙니다.
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var C = 2 * Math.PI * 112; // gauge circumference
+
+  var FACTORS = {
+    sleep:   {name:"평일 수면 부족",       w:0.28},
+    jetlag:  {name:"주중·주말 수면 격차",  w:0.14},
+    study:   {name:"과도한 공부량",         w:0.16},
+    leisure: {name:"여가 부족",             w:0.14},
+    caffeine:{name:"카페인 과의존",         w:0.16},
+    screen:  {name:"취침 전 스크린",        w:0.12}
+  };
+
+  var TIPS = {
+    sleep:   {t:"평일 수면 확보", d:"평일 취침을 30분씩 앞당겨 8시간에 가깝게 맞춰보세요. 지금 피로도에 가장 큰 영향을 줍니다."},
+    jetlag:  {t:"기상 시간 고정", d:"주말에 몰아 자기보다 매일 기상 시간을 1시간 이내로 유지하면 사회적 시차가 줄어듭니다."},
+    study:   {t:"공부량 재분배", d:"무작정 시간을 늘리기보다 집중 구간을 나누세요. 8시간 이상 구간은 효율이 급감합니다."},
+    leisure: {t:"여가시간 확보", d:"하루 최소 30분이라도 온전히 쉬는 시간을 두면 회복 탄력성이 올라갑니다."},
+    caffeine:{t:"카페인 줄이기", d:"오후 이후 카페인만 줄여도 수면의 질이 크게 개선됩니다. 잔 수를 하나씩 줄여보세요."},
+    screen:  {t:"스크린 차단",   d:"잠들기 1시간 전 화면을 멀리하면 블루라이트로 인한 각성이 줄어듭니다."}
+  };
+
+  function clamp(x,lo,hi){ return Math.max(lo, Math.min(hi, x)); }
+
+  function compute(v){
+    var comp = {};
+    comp.sleep    = 100 * (1 - Math.exp(-0.55 * Math.max(0, 8 - v.wsleep)));
+    comp.jetlag   = 100 * (1 - Math.exp(-0.45 * Math.abs(v.esleep - v.wsleep)));
+    comp.study    = 100 * (1 - Math.exp(-0.30 * Math.max(0, v.study - 8)));
+    comp.leisure  = 100 * (1 - Math.exp(-0.55 * Math.max(0, 3 - v.leisure)));
+    var mg = v.caf * 90;
+    comp.caffeine = Math.min(100, 30 * Math.log(1 + Math.max(0, mg - 50) / 60));
+    comp.screen   = 100 * (1 - Math.exp(-0.55 * v.screen));
+
+    var total = 0;
+    for (var k in FACTORS){ total += FACTORS[k].w * comp[k]; }
+    return { total: clamp(total, 0, 100), comp: comp };
+  }
+
+  function category(x){
+    if (x < 25) return {label:"양호", color:"var(--good)",    hex:"#77d9c4", desc:"수면과 여가의 균형이 잘 잡혀 있어요. 지금 리듬을 유지하세요."};
+    if (x < 50) return {label:"주의", color:"var(--caution)", hex:"#f3d38a", desc:"조금씩 피로가 쌓이고 있어요. 한두 가지 습관만 바꿔도 좋아집니다."};
+    if (x < 70) return {label:"경고", color:"var(--warn)",    hex:"#f0a06e", desc:"누적 피로가 상당합니다. 수면·카페인 습관을 우선 점검하세요."};
+    return              {label:"위험", color:"var(--danger)",  hex:"#ec7186", desc:"만성적인 수면 부채 상태입니다. 생활 패턴의 구조적 조정이 필요합니다."};
+  }
+
+  function barColor(x){
+    if (x < 25) return "#77d9c4";
+    if (x < 50) return "#f3d38a";
+    if (x < 70) return "#f0a06e";
+    return "#ec7186";
+  }
+
+  var ids = ["wsleep","esleep","study","leisure","caf","screen"];
+  var els = {};
+  ids.forEach(function(id){ els[id] = document.getElementById(id); });
+
+  var gaugeFill = document.getElementById("gaugeFill");
+  var scoreNum  = document.getElementById("scoreNum");
+  var badge     = document.getElementById("badge");
+  var heroDesc  = document.getElementById("heroDesc");
+  var barsBox   = document.getElementById("bars");
+  var adviceBox = document.getElementById("advice");
+
+  gaugeFill.setAttribute("stroke-dasharray", C);
+
+  function render(){
+    var v = {
+      wsleep:  parseFloat(els.wsleep.value),
+      esleep:  parseFloat(els.esleep.value),
+      study:   parseFloat(els.study.value),
+      leisure: parseFloat(els.leisure.value),
+      caf:     parseFloat(els.caf.value),
+      screen:  parseFloat(els.screen.value)
+    };
+
+    // live value labels
+    document.getElementById("v-wsleep").textContent  = v.wsleep.toFixed(1);
+    document.getElementById("v-esleep").textContent  = v.esleep.toFixed(1);
+    document.getElementById("v-study").textContent   = (v.study % 1 ? v.study.toFixed(1) : v.study);
+    document.getElementById("v-leisure").textContent = (v.leisure % 1 ? v.leisure.toFixed(1) : v.leisure);
+    document.getElementById("v-caf").textContent     = v.caf;
+    document.getElementById("v-screen").textContent  = v.screen.toFixed(2).replace(/\.?0+$/,"");
+
+    var r = compute(v);
+    var cat = category(r.total);
+
+    // gauge
+    gaugeFill.setAttribute("stroke-dashoffset", C * (1 - r.total / 100));
+    gaugeFill.setAttribute("stroke", cat.hex);
+    scoreNum.innerHTML = Math.round(r.total) + '<small>/100</small>';
+    scoreNum.style.color = cat.hex;
+    badge.textContent = cat.label;
+    badge.style.background = cat.hex + "22";
+    badge.style.color = cat.hex;
+    badge.style.border = "1px solid " + cat.hex + "55";
+    heroDesc.textContent = cat.desc;
+
+    // breakdown bars
+    var barHTML = "";
+    for (var k in FACTORS){
+      var sub = r.comp[k];
+      barHTML +=
+        '<div class="bar-row">' +
+          '<div class="bar-top"><span class="n">' + FACTORS[k].name + '</span>' +
+          '<span class="v">' + Math.round(sub) + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + sub.toFixed(1) +
+          '%;background:' + barColor(sub) + '"></div></div>' +
+        '</div>';
+    }
+    barsBox.innerHTML = barHTML;
+
+    // advice: top 2 weighted contributors
+    var ranked = Object.keys(FACTORS).map(function(k){
+      return { k:k, contrib: FACTORS[k].w * r.comp[k] };
+    }).sort(function(a,b){ return b.contrib - a.contrib; });
+
+    var top = ranked.filter(function(x){ return x.contrib > 3; }).slice(0,2);
+    var adHTML = "";
+    if (top.length === 0){
+      adHTML = '<div class="advice-item"><div class="advice-rank">✓</div>' +
+        '<div class="advice-body"><b>좋은 상태예요</b>지금의 수면·여가 균형을 꾸준히 유지하는 것이 최선입니다.</div></div>';
+    } else {
+      top.forEach(function(x, i){
+        var tip = TIPS[x.k];
+        adHTML += '<div class="advice-item"><div class="advice-rank">' + (i+1) + '</div>' +
+          '<div class="advice-body"><b>' + tip.t + '</b>' + tip.d + '</div></div>';
+      });
+    }
+    adviceBox.innerHTML = adHTML;
+  }
+
+  ids.forEach(function(id){ els[id].addEventListener("input", render); });
+  render();
+})();
+</script>
+</body>
+</html>
